@@ -1,0 +1,15 @@
+{
+  "fill" : "automatic",
+  "groups" : [
+    {
+      "layers" : [
+        { "glass" : false, "image-name" : "clonewell.png", "name" : "Clonewell" }
+      ],
+      "shadow" : { "kind" : "none", "opacity" : 0 },
+      "translucency" : { "enabled" : false, "value" : 0 }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [ "macOS" ]
+  }
+}

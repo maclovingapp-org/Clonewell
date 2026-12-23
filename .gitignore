@@ -1,0 +1,9 @@
+build/
+.build/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+.swiftpm/
+DerivedData/
+.claude/launch.json
+graphify-out/

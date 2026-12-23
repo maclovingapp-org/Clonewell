@@ -1,0 +1,697 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00A4977B965E3A88A58BA869 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 28046D10991AC9864BAF98D7 /* AppIcon.icon */; };
+		1B1C14E0F9171FC035909770 /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DCF0DC3423E9E847DD10CC1 /* SampleData.swift */; };
+		24D7F295FAD6B7585446B36D /* ClonewellCore in Frameworks */ = {isa = PBXBuildFile; productRef = B3AA5A9EEB7BC1959B8D889B /* ClonewellCore */; };
+		257B76F870FDA9005C485B30 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1DA014B2F29ADE366C10E1C /* AppModel.swift */; };
+		2955A6101E3282A54108720A /* Glyphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = A559ABE054F78310E87C2934 /* Glyphs.swift */; };
+		29AD755A5B28FE3DF9BFB2C7 /* MaclovingKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1D04F44F3C7BF65FDEB2A29A /* MaclovingKit */; };
+		3F3C00DEA84C3443ECD7321B /* TaskPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF8A993D3FD028A7250B144 /* TaskPage.swift */; };
+		400FF468C90CFE13696A50F2 /* ClonewellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2206EC17D6CDCE4515649A06 /* ClonewellApp.swift */; };
+		45802700BC371375026CB8F1 /* RestoreSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9216EB53D2EC8F137E85A1E /* RestoreSheet.swift */; };
+		4EE67542BFE987E328EAD74A /* GuidePages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4518A2E1E38AEAFD0B509C /* GuidePages.swift */; };
+		4FB25974202CF23FF7EAACFE /* ClonewellHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = D471B00C0F568AB70F931577 /* ClonewellHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		5302B1291E1219551AF73C9B /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAAB6D0A247F0A253208E598 /* main.swift */; };
+		57CFAD9F77DEC68A777ABB2B /* DebugTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9DDC4DCEB7414563E659748 /* DebugTools.swift */; };
+		5B2A9077ABAE47595FDAE351 /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F98BC11F92CF0B2D663373 /* MainWindow.swift */; };
+		5B5B0E7BDEF64FFA22F0EA02 /* com.macloving.clonewell.helper.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = 8B3727577A5E75B3A62A4E2E /* com.macloving.clonewell.helper.plist */; };
+		6E1B774D52E876141A1F4AD9 /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2E00E756B4E83CD0DCB987B /* Onboarding.swift */; };
+		720149089BE28237858329AF /* ClonewellCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1AE4E7A7E8DC624FE8DA9F4E /* ClonewellCore */; };
+		7D20ED8B9FA604CA52B71046 /* MaclovingOnboarding in Frameworks */ = {isa = PBXBuildFile; productRef = 8865DFD1FFE4D60038D6BF77 /* MaclovingOnboarding */; };
+		7F599D758A5EE300B9651373 /* EngineHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CAE3C7E7C3E00FDF314B922 /* EngineHost.swift */; };
+		8B15C20A3AA377C9BB9B5F56 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D46739F1CCE7022FADECEEC /* SettingsView.swift */; };
+		B2F75808B00B37A78F34493A /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E8FE02B36A69E19B62B68EB /* Controls.swift */; };
+		BD341347C7F36F7402425A48 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = D0E8CA83A40B1AF7217BF12F /* Fonts */; };
+		C063A6EF603CC3B7E872F487 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2DB0BF321DD4F717FD08D21 /* DesignSystem.swift */; };
+		E60F60A0249C1588087E0D6E /* TaskEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6495E68E784B10D3353F25E /* TaskEditor.swift */; };
+		F07A48F30B81B8BEABE2DFFD /* Phrases.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFAFD7C6817D6BAF37FF6E01 /* Phrases.swift */; };
+		F662BB8187BCFA826A015EDA /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7B3CF96CF25FAEDA9743B4 /* Sheets.swift */; };
+		FBD181D02F086B498FA365C0 /* LICENSES.md in Resources */ = {isa = PBXBuildFile; fileRef = 83D855763C69F778F044ED5A /* LICENSES.md */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		20DCEA6257EDEFCA538FF39F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5038306CDC3BCB99D3B8FCCD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 34456297426D7203EB16C754;
+			remoteInfo = ClonewellHelper;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		6B375D67C53EB42BAD58F9AB /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				4FB25974202CF23FF7EAACFE /* ClonewellHelper in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6BECC4C7B01DB62D7183D71B /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/LaunchDaemons;
+			dstSubfolderSpec = 1;
+			files = (
+				5B5B0E7BDEF64FFA22F0EA02 /* com.macloving.clonewell.helper.plist in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0DCF0DC3423E9E847DD10CC1 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
+		2206EC17D6CDCE4515649A06 /* ClonewellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClonewellApp.swift; sourceTree = "<group>"; };
+		23AB4418F2C4351414A527E3 /* Clonewell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Clonewell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		28046D10991AC9864BAF98D7 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		3C4518A2E1E38AEAFD0B509C /* GuidePages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidePages.swift; sourceTree = "<group>"; };
+		3CAE3C7E7C3E00FDF314B922 /* EngineHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineHost.swift; sourceTree = "<group>"; };
+		6E8FE02B36A69E19B62B68EB /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
+		7D46739F1CCE7022FADECEEC /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		83D855763C69F778F044ED5A /* LICENSES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSES.md; sourceTree = "<group>"; };
+		8B3727577A5E75B3A62A4E2E /* com.macloving.clonewell.helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = com.macloving.clonewell.helper.plist; sourceTree = "<group>"; };
+		95F98BC11F92CF0B2D663373 /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
+		9FF8A993D3FD028A7250B144 /* TaskPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskPage.swift; sourceTree = "<group>"; };
+		A559ABE054F78310E87C2934 /* Glyphs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glyphs.swift; sourceTree = "<group>"; };
+		B0BF8926D0BDD4EC9E4257CC /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		B1DA014B2F29ADE366C10E1C /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		BAAB6D0A247F0A253208E598 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		BCA6CF8E20FE3015E4282F01 /* Clonewell */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Clonewell; path = .; sourceTree = SOURCE_ROOT; };
+		C2E00E756B4E83CD0DCB987B /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
+		C9216EB53D2EC8F137E85A1E /* RestoreSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoreSheet.swift; sourceTree = "<group>"; };
+		D0E8CA83A40B1AF7217BF12F /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fonts; path = Resources/Fonts; sourceTree = SOURCE_ROOT; };
+		D471B00C0F568AB70F931577 /* ClonewellHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = ClonewellHelper; sourceTree = BUILT_PRODUCTS_DIR; };
+		E2DB0BF321DD4F717FD08D21 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		E6495E68E784B10D3353F25E /* TaskEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEditor.swift; sourceTree = "<group>"; };
+		E9DDC4DCEB7414563E659748 /* DebugTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugTools.swift; sourceTree = "<group>"; };
+		ED7B3CF96CF25FAEDA9743B4 /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
+		EFAFD7C6817D6BAF37FF6E01 /* Phrases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phrases.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2A718A0F618E5E0B2AAB4F0B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				24D7F295FAD6B7585446B36D /* ClonewellCore in Frameworks */,
+				29AD755A5B28FE3DF9BFB2C7 /* MaclovingKit in Frameworks */,
+				7D20ED8B9FA604CA52B71046 /* MaclovingOnboarding in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		909DC7D04F8A733FCA11313F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				720149089BE28237858329AF /* ClonewellCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		14E8310313EF156D9A5A38D0 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				28046D10991AC9864BAF98D7 /* AppIcon.icon */,
+				D0E8CA83A40B1AF7217BF12F /* Fonts */,
+				46C7986438F627F3171C3458 /* LaunchDaemons */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		37F919B8CD498ED7DFDDA370 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				B1DA014B2F29ADE366C10E1C /* AppModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		3808FF31F454CA47E8816E8F /* Helper */ = {
+			isa = PBXGroup;
+			children = (
+				BAAB6D0A247F0A253208E598 /* main.swift */,
+			);
+			path = Helper;
+			sourceTree = "<group>";
+		};
+		46C7986438F627F3171C3458 /* LaunchDaemons */ = {
+			isa = PBXGroup;
+			children = (
+				8B3727577A5E75B3A62A4E2E /* com.macloving.clonewell.helper.plist */,
+			);
+			path = LaunchDaemons;
+			sourceTree = "<group>";
+		};
+		4763DE24956EF4AF11E4EDC7 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				2206EC17D6CDCE4515649A06 /* ClonewellApp.swift */,
+				8F375B75F5F6E30DEA252B05 /* Host */,
+				37F919B8CD498ED7DFDDA370 /* Model */,
+				F486C25C832B4023C9EBABEC /* Support */,
+				9675EC63901B77AABE880F31 /* Views */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		4FC1565470210CA171B10862 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				BCA6CF8E20FE3015E4282F01 /* Clonewell */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		7B91F69B7A4D3DE53FC6DA96 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				23AB4418F2C4351414A527E3 /* Clonewell.app */,
+				D471B00C0F568AB70F931577 /* ClonewellHelper */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8F375B75F5F6E30DEA252B05 /* Host */ = {
+			isa = PBXGroup;
+			children = (
+				3CAE3C7E7C3E00FDF314B922 /* EngineHost.swift */,
+			);
+			path = Host;
+			sourceTree = "<group>";
+		};
+		9675EC63901B77AABE880F31 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				3C4518A2E1E38AEAFD0B509C /* GuidePages.swift */,
+				95F98BC11F92CF0B2D663373 /* MainWindow.swift */,
+				C2E00E756B4E83CD0DCB987B /* Onboarding.swift */,
+				C9216EB53D2EC8F137E85A1E /* RestoreSheet.swift */,
+				7D46739F1CCE7022FADECEEC /* SettingsView.swift */,
+				ED7B3CF96CF25FAEDA9743B4 /* Sheets.swift */,
+				E6495E68E784B10D3353F25E /* TaskEditor.swift */,
+				9FF8A993D3FD028A7250B144 /* TaskPage.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AB553E54061251E461354C5C = {
+			isa = PBXGroup;
+			children = (
+				83D855763C69F778F044ED5A /* LICENSES.md */,
+				4763DE24956EF4AF11E4EDC7 /* App */,
+				BA42B7F68D04600D8E4BE846 /* Config */,
+				3808FF31F454CA47E8816E8F /* Helper */,
+				4FC1565470210CA171B10862 /* Packages */,
+				14E8310313EF156D9A5A38D0 /* Resources */,
+				7B91F69B7A4D3DE53FC6DA96 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BA42B7F68D04600D8E4BE846 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B0BF8926D0BDD4EC9E4257CC /* Version.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		F486C25C832B4023C9EBABEC /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				6E8FE02B36A69E19B62B68EB /* Controls.swift */,
+				E9DDC4DCEB7414563E659748 /* DebugTools.swift */,
+				E2DB0BF321DD4F717FD08D21 /* DesignSystem.swift */,
+				A559ABE054F78310E87C2934 /* Glyphs.swift */,
+				EFAFD7C6817D6BAF37FF6E01 /* Phrases.swift */,
+				0DCF0DC3423E9E847DD10CC1 /* SampleData.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		34456297426D7203EB16C754 /* ClonewellHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1F497CEE3246B7A7344A6BBE /* Build configuration list for PBXNativeTarget "ClonewellHelper" */;
+			buildPhases = (
+				D127CBEAC455AA3D71FB2822 /* Sources */,
+				909DC7D04F8A733FCA11313F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ClonewellHelper;
+			packageProductDependencies = (
+				1AE4E7A7E8DC624FE8DA9F4E /* ClonewellCore */,
+			);
+			productName = ClonewellHelper;
+			productReference = D471B00C0F568AB70F931577 /* ClonewellHelper */;
+			productType = "com.apple.product-type.tool";
+		};
+		4A7A6BABCC34837FF949EC4A /* Clonewell */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FECDAE8937AD0D03E71FBF97 /* Build configuration list for PBXNativeTarget "Clonewell" */;
+			buildPhases = (
+				DE38409606B7A4E86108B27F /* Sources */,
+				138C91F0993FFD82A98ADEB0 /* Resources */,
+				6BECC4C7B01DB62D7183D71B /* CopyFiles */,
+				2A718A0F618E5E0B2AAB4F0B /* Frameworks */,
+				6B375D67C53EB42BAD58F9AB /* Embed Dependencies */,
+				8D189F58CF1CCB1056215FD8 /* Thin frameworks to arm64 */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				34F17445110B9E7C40BC7CCD /* PBXTargetDependency */,
+			);
+			name = Clonewell;
+			packageProductDependencies = (
+				B3AA5A9EEB7BC1959B8D889B /* ClonewellCore */,
+				1D04F44F3C7BF65FDEB2A29A /* MaclovingKit */,
+				8865DFD1FFE4D60038D6BF77 /* MaclovingOnboarding */,
+			);
+			productName = Clonewell;
+			productReference = 23AB4418F2C4351414A527E3 /* Clonewell.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5038306CDC3BCB99D3B8FCCD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					34456297426D7203EB16C754 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					4A7A6BABCC34837FF949EC4A = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 5228392A4E131FAE931342DF /* Build configuration list for PBXProject "Clonewell" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = AB553E54061251E461354C5C;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5894254BD56E47851A6A4459 /* XCRemoteSwiftPackageReference "macloving-kit" */,
+				7552866356D4485FDF601E18 /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7B91F69B7A4D3DE53FC6DA96 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4A7A6BABCC34837FF949EC4A /* Clonewell */,
+				34456297426D7203EB16C754 /* ClonewellHelper */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		138C91F0993FFD82A98ADEB0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00A4977B965E3A88A58BA869 /* AppIcon.icon in Resources */,
+				BD341347C7F36F7402425A48 /* Fonts in Resources */,
+				FBD181D02F086B498FA365C0 /* LICENSES.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		8D189F58CF1CCB1056215FD8 /* Thin frameworks to arm64 */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Thin frameworks to arm64";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/script/thin_frameworks.sh\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D127CBEAC455AA3D71FB2822 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5302B1291E1219551AF73C9B /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE38409606B7A4E86108B27F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				257B76F870FDA9005C485B30 /* AppModel.swift in Sources */,
+				400FF468C90CFE13696A50F2 /* ClonewellApp.swift in Sources */,
+				B2F75808B00B37A78F34493A /* Controls.swift in Sources */,
+				57CFAD9F77DEC68A777ABB2B /* DebugTools.swift in Sources */,
+				C063A6EF603CC3B7E872F487 /* DesignSystem.swift in Sources */,
+				7F599D758A5EE300B9651373 /* EngineHost.swift in Sources */,
+				2955A6101E3282A54108720A /* Glyphs.swift in Sources */,
+				4EE67542BFE987E328EAD74A /* GuidePages.swift in Sources */,
+				5B2A9077ABAE47595FDAE351 /* MainWindow.swift in Sources */,
+				6E1B774D52E876141A1F4AD9 /* Onboarding.swift in Sources */,
+				F07A48F30B81B8BEABE2DFFD /* Phrases.swift in Sources */,
+				45802700BC371375026CB8F1 /* RestoreSheet.swift in Sources */,
+				1B1C14E0F9171FC035909770 /* SampleData.swift in Sources */,
+				8B15C20A3AA377C9BB9B5F56 /* SettingsView.swift in Sources */,
+				F662BB8187BCFA826A015EDA /* Sheets.swift in Sources */,
+				E60F60A0249C1588087E0D6E /* TaskEditor.swift in Sources */,
+				3F3C00DEA84C3443ECD7321B /* TaskPage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		34F17445110B9E7C40BC7CCD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 34456297426D7203EB16C754 /* ClonewellHelper */;
+			targetProxy = 20DCEA6257EDEFCA538FF39F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0156A7C783CCD6F65BEEF65E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B0BF8926D0BDD4EC9E4257CC /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		424697851CB3C9C3A8099568 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/ClonewellHelper.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Helper-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_CODE_SIGN_FLAGS = "--identifier com.macloving.clonewell.helper";
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.clonewell.helper;
+				PRODUCT_NAME = ClonewellHelper;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		4DA69FD3B3F1D64E33DE3115 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/ClonewellHelper.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Helper-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_CODE_SIGN_FLAGS = "--identifier com.macloving.clonewell.helper";
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.clonewell.helper;
+				PRODUCT_NAME = ClonewellHelper;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		4FFF7EEED42C3ECC4A2742CA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Clonewell.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.clonewell;
+				PRODUCT_NAME = Clonewell;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+			};
+			name = Debug;
+		};
+		A20CA26319D7550BDF7D924C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Clonewell.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.clonewell;
+				PRODUCT_NAME = Clonewell;
+				SDKROOT = macosx;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+			};
+			name = Release;
+		};
+		FF50D7A61E290034391DD514 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B0BF8926D0BDD4EC9E4257CC /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1F497CEE3246B7A7344A6BBE /* Build configuration list for PBXNativeTarget "ClonewellHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				424697851CB3C9C3A8099568 /* Debug */,
+				4DA69FD3B3F1D64E33DE3115 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5228392A4E131FAE931342DF /* Build configuration list for PBXProject "Clonewell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0156A7C783CCD6F65BEEF65E /* Debug */,
+				FF50D7A61E290034391DD514 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FECDAE8937AD0D03E71FBF97 /* Build configuration list for PBXNativeTarget "Clonewell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4FFF7EEED42C3ECC4A2742CA /* Debug */,
+				A20CA26319D7550BDF7D924C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7552866356D4485FDF601E18 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5894254BD56E47851A6A4459 /* XCRemoteSwiftPackageReference "macloving-kit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1AE4E7A7E8DC624FE8DA9F4E /* ClonewellCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ClonewellCore;
+		};
+		1D04F44F3C7BF65FDEB2A29A /* MaclovingKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5894254BD56E47851A6A4459 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			productName = MaclovingKit;
+		};
+		8865DFD1FFE4D60038D6BF77 /* MaclovingOnboarding */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5894254BD56E47851A6A4459 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			productName = MaclovingOnboarding;
+		};
+		B3AA5A9EEB7BC1959B8D889B /* ClonewellCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ClonewellCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 5038306CDC3BCB99D3B8FCCD /* Project object */;
+}
