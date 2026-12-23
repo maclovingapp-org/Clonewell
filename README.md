@@ -122,10 +122,10 @@ Pick the **Clonewell** scheme, choose your own team under Signing & Capabilities
 
 ## More free Mac apps from Macloving
 
-- [BrowserPick](https://macloving.app/apps/browserpick): The right browser for every link.
-- [Crossmount](https://macloving.app/apps/crossmount): Read and write Windows and Linux disks on your Mac, right in Finder.
-- [Edgehop](https://macloving.app/apps/edgehop): Use one keyboard and mouse for your Mac and the PC beside it, moving the pointer across the shared screen edge.
-- [Farscreen](https://macloving.app/apps/farscreen): See and use your other Macs, Windows PCs and Linux computers from this Mac.
+- [BrowserPick](https://github.com/maclovingapp-org/BrowserPick): The right browser for every link.
+- [Crossmount](https://github.com/maclovingapp-org/Crossmount): Read and write Windows and Linux disks on your Mac, right in Finder.
+- [Edgehop](https://github.com/maclovingapp-org/Edgehop): Use one keyboard and mouse for your Mac and the PC beside it, moving the pointer across the shared screen edge.
+- [Farscreen](https://github.com/maclovingapp-org/Farscreen): See and use your other Macs, Windows PCs and Linux computers from this Mac.
 
 See [all apps](https://macloving.app/apps).
 
