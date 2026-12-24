@@ -30,6 +30,9 @@ struct SyncConfiguration: Sendable {
     var preserveOwnership: Bool
     /// The destination honours owners, so Clonewell tries to set them (it may only when root).
     var destinationHonoursOwnership: Bool = false
+    /// Names that differ only by case (or by how accents are stored) are one name on the destination.
+    var destinationIgnoresCase: Bool = false
+    var sourceIgnoresCase: Bool = false
     /// The destination stores nanosecond times (APFS). HFS+ keeps whole seconds.
     var nanosecondTimes: Bool = true
     /// Source items whose status changed at or after this time (seconds) get their metadata re-applied.
@@ -74,6 +77,9 @@ final class TreeSync {
     private var lastReport = DispatchTime.now()
     private var area: String?
     private var currentFileBytes: Int64 = 0
+    /// Both roots with the file system each was on at the start, to notice a disk that was pulled out.
+    private var roots: [(fd: Int32, id: fsid_t, lost: SyncError)] = []
+    private var sawProblem = false
 
     init(config: SyncConfiguration, archive: ArchiveSession?, cancel: CancellationFlag,
          makeRoom: @escaping (Int64) -> Bool = { _ in false },
@@ -97,6 +103,7 @@ final class TreeSync {
         var st = stat()
         fstat(srcFD, &st)
         rootDevice = st.st_dev
+        watch(srcFD, lost: .sourceUnavailable(config.sourceRoot))
 
         var dstFD: Int32? = nil
         if FileManager.default.fileExists(atPath: config.destinationRoot) {
@@ -107,9 +114,27 @@ final class TreeSync {
             throw SyncError.destinationUnavailable(config.destinationRoot)
         }
         defer { if let dstFD { close(dstFD) } }
+        if let dstFD { watch(dstFD, lost: .destinationUnavailable(config.destinationRoot)) }
         if let dstFD, !config.dryRun { makeWritableIfNeeded(dstFD) }
         _ = try syncDirectory(srcFD: srcFD, dstFD: dstFD, relative: "")
+        try checkRoots()
         report(force: true)
+    }
+
+    private func watch(_ fd: Int32, lost: SyncError) {
+        var fs = statfs()
+        if fstatfs(fd, &fs) == 0 { roots.append((fd, fs.f_fsid, lost)) }
+    }
+
+    /// Throws when either disk is gone. Without this, a run would record one problem per remaining item and
+    /// then count as finished.
+    private func checkRoots() throws {
+        for root in roots {
+            var fs = statfs()
+            var st = stat()
+            if fstat(root.fd, &st) != 0 || fstatfs(root.fd, &fs) != 0
+                || fs.f_fsid.val.0 != root.id.val.0 || fs.f_fsid.val.1 != root.id.val.1 { throw root.lost }
+        }
     }
 
     // MARK: Directories
@@ -134,6 +159,9 @@ final class TreeSync {
         var changed = false
         var i = 0
         var j = 0
+        var names = CaseNames(sources: sources, destinations: destinations, rules: config.rules, relative: relative)
+        // A new folder can only hold a clash when the source tells apart what the destination doesn't.
+        let foldsCase = config.destinationIgnoresCase && dstFD != nil && !(destinations.isEmpty && config.sourceIgnoresCase)
         while i < sources.count || j < destinations.count {
             if cancel.isCancelled { throw SyncError.cancelled }
             let s = i < sources.count ? sources[i] : nil
@@ -143,15 +171,53 @@ final class TreeSync {
                 if try handleBoth(s, d, srcFD: srcFD, dstFD: dstFD!, relative: relative) { changed = true }
             } else if let s, d.map({ nameLess(s.name, $0.name) }) ?? true {
                 i += 1
-                if try handleSourceOnly(s, srcFD: srcFD, dstFD: dstFD, relative: relative, replacing: false) { changed = true }
+                if foldsCase, !config.rules.excludes(join(relative, s.name)) {
+                    switch names.twin(of: s) {
+                    case .clash:
+                        problem(join(relative, s.name), SameNameError())
+                    case .renamed(let old):
+                        // Only the capitals changed. The destination sees one item, so rename it and compare:
+                        // copying the "new" item and then removing the "old" one would remove the copy.
+                        if try adopt(old, as: s, srcFD: srcFD, dstFD: dstFD!, relative: relative) { changed = true }
+                    case .none:
+                        if try handleSourceOnly(s, srcFD: srcFD, dstFD: dstFD, relative: relative, replacing: false) { changed = true }
+                    }
+                } else if try handleSourceOnly(s, srcFD: srcFD, dstFD: dstFD, relative: relative, replacing: false) {
+                    changed = true
+                }
             } else if let d {
                 j += 1
-                if try handleDestinationOnly(d, dstFD: dstFD!, relative: relative) { changed = true }
+                if foldsCase, names.sourceHasTwin(of: d) {
+                    // Handled with the source item of that name.
+                } else if try handleDestinationOnly(d, dstFD: dstFD!, relative: relative) { changed = true }
+            }
+            if sawProblem {
+                sawProblem = false
+                try checkRoots()
             }
             itemsExamined += 1
             if itemsExamined & 0x3FF == 0 || config.progressInterval == 0 { report() }
         }
         return changed
+    }
+
+    /// Gives the destination's `old` the source's capitals, then brings it in line like any other item.
+    private func adopt(_ old: FileEntry, as s: FileEntry, srcFD: Int32, dstFD: Int32, relative: String) throws -> Bool {
+        if !config.dryRun, renameat(dstFD, old.name, dstFD, s.name) != 0 {
+            // A locked item can't be renamed.
+            setFlags(dstFD, old.name, old.flags & ~FileEntry.immutableFlags)
+            let renamed = renameat(dstFD, old.name, dstFD, s.name) == 0
+            let code = errno
+            setFlags(dstFD, renamed ? s.name : old.name, old.flags)
+            if !renamed {
+                problem(join(relative, s.name), PosixError("renameat", code))
+                return false
+            }
+        }
+        var current = old
+        current.name = s.name
+        _ = try handleBoth(s, current, srcFD: srcFD, dstFD: dstFD, relative: relative)
+        return true
     }
 
     private func isExcluded(_ entry: FileEntry, parentFD: Int32, relative: String) -> Bool {
@@ -690,6 +756,7 @@ final class TreeSync {
 
     private func problem(_ path: String, _ error: any Error) {
         counts.problems += 1
+        sawProblem = true
         let message = (error as? PosixError)?.plainMessage ?? String(describing: error)
         if problems.count < 500 { problems.append(RunProblem(path: path, message: message)) }
     }
@@ -709,6 +776,69 @@ final class TreeSync {
             limit.rlim_cur = wanted
             setrlimit(RLIMIT_NOFILE, &limit)
         }
+    }
+}
+
+/// Two source items whose names are the same to the destination.
+struct SameNameError: Error, CustomStringConvertible {
+    var description: String {
+        "Another item here has the same name except for capitals, and the destination can't hold both. This one was not copied."
+    }
+}
+
+/// Matches names in one folder the way a disk that ignores case does. The tables are built only when a folder
+/// holds an item that isn't on both sides under exactly the same name.
+struct CaseNames {
+    enum Twin { case none, renamed(FileEntry), clash }
+
+    private let sources: [FileEntry]
+    private let destinations: [FileEntry]
+    private let rules: ExclusionRules
+    private let relative: String
+    private var sourceIndex: [String: [String]]?
+    private var destinationIndex: [String: FileEntry]?
+
+    init(sources: [FileEntry], destinations: [FileEntry], rules: ExclusionRules, relative: String) {
+        self.sources = sources
+        self.destinations = destinations
+        self.rules = rules
+        self.relative = relative
+    }
+
+    static func key(_ name: String) -> String {
+        name.utf8.allSatisfy { $0 < 0x80 } ? name.lowercased()
+            : name.precomposedStringWithCanonicalMapping.folding(options: .caseInsensitive, locale: nil)
+    }
+
+    private mutating func build() {
+        guard sourceIndex == nil else { return }
+        var index: [String: [String]] = [:]
+        for s in sources where s.type != .other && !rules.excludes(join(relative, s.name)) { index[Self.key(s.name), default: []].append(s.name) }
+        sourceIndex = index
+        destinationIndex = Dictionary(
+            destinations.filter { !$0.name.hasPrefix(TreeSync.temporaryPrefix) }.map { (Self.key($0.name), $0) },
+            uniquingKeysWith: { first, _ in first })
+    }
+
+    /// For a source item with no destination item of exactly its name.
+    mutating func twin(of s: FileEntry) -> Twin {
+        build()
+        let key = Self.key(s.name)
+        let sameName = sourceIndex![key] ?? []
+        let existing = destinationIndex![key]
+        // Of several source items sharing a name, the one already on the destination is kept, or else the first.
+        if sameName.count > 1 {
+            let keeper = existing.flatMap { e in sameName.first { nameEqual($0, e.name) } } ?? sameName[0]
+            if !nameEqual(keeper, s.name) { return .clash }
+        }
+        return existing.map { .renamed($0) } ?? .none
+    }
+
+    /// For a destination item with no source item of exactly its name.
+    mutating func sourceHasTwin(of d: FileEntry) -> Bool {
+        if d.name.hasPrefix(TreeSync.temporaryPrefix) { return false }
+        build()
+        return sourceIndex![Self.key(d.name)] != nil
     }
 }
 

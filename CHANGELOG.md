@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-12-24
+
+- Important fix: whole-disk copies left out folders named dev, net, Network, Volumes or cores. The next copy includes them, so it can be larger. Please update.
+- An item whose name only changed its capitals is no longer dropped from the copy.
+- Unplugging the disk stops the copy instead of writing to your Mac's own disk.
+- The disks are checked again just before anything is written.
+- Changing tasks and restoring with the helper now ask for an administrator.
+
 ## 1.0.0 — 2026-11-14
 
 - First release of Clonewell.

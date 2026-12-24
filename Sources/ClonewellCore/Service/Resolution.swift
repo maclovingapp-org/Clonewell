@@ -10,6 +10,10 @@ struct ResolvedEndpoints: @unchecked Sendable {
     var frozen: FrozenSource?
     var frozenNote: String?
     var attachedImage: String?
+    /// The snapshot's path for `sourceRoot`.
+    var frozenRoot: String?
+    /// Paths left out of the copy because they are the copy: a disk image kept inside its own source.
+    var selfExclusions: [String] = []
 
     func cleanUp() {
         if let frozen { SnapshotProvider.release(frozen) }
@@ -17,18 +21,21 @@ struct ResolvedEndpoints: @unchecked Sendable {
     }
 
     /// The root to read from: the snapshot when there is one.
-    var readRoot: String { frozen?.map(sourceRoot) ?? sourceRoot }
+    var readRoot: String { frozenRoot ?? sourceRoot }
 }
 
 enum EndpointResolver {
     enum Failure: Error, Sendable {
         case sourceMissing(String)
         case destinationMissing(String)
+        case destinationAmbiguous(String)
 
         var plainReason: String {
             switch self {
             case .sourceMissing(let name): "\(name) isn't available."
             case .destinationMissing(let name): "\(name) isn't connected."
+            case .destinationAmbiguous(let name):
+                "Two connected disks identify themselves as \(name). Disconnect the one you don't want to copy to."
             }
         }
     }
@@ -48,6 +55,8 @@ enum EndpointResolver {
         case .folder, .diskImage:
             guard FileManager.default.fileExists(atPath: endpoint.path) else { return .failure(.sourceMissing(endpoint.displayName)) }
             let volume = Disks.describe(endpoint.path)
+            // Another disk (or an empty leftover mount folder) at that path is not the source.
+            if let uuid = endpoint.volumeUUID, volume?.uuid != uuid { return .failure(.sourceMissing(endpoint.displayName)) }
             return .success((endpoint.path, volume?.mountPoint == endpoint.path, volume))
         }
     }
@@ -56,8 +65,10 @@ enum EndpointResolver {
     static func destination(_ endpoint: Endpoint, attach: Bool) -> Result<(root: String, volume: VolumeDescription?, attached: String?), Failure> {
         switch endpoint.kind {
         case .volume:
-            if let uuid = endpoint.volumeUUID, let volume = Disks.volume(uuid: uuid) {
-                return .success((volume.mountPoint, volume, nil))
+            if let uuid = endpoint.volumeUUID {
+                let matches = Disks.volumes(uuid: uuid)
+                if matches.count > 1 { return .failure(.destinationAmbiguous(endpoint.displayName)) }
+                if let volume = matches.first { return .success((volume.mountPoint, volume, nil)) }
             }
             if endpoint.volumeUUID == nil, let volume = Disks.describe(endpoint.path), volume.mountPoint == endpoint.path {
                 return .success((volume.mountPoint, volume, nil))
@@ -68,7 +79,7 @@ enum EndpointResolver {
             guard FileManager.default.fileExists(atPath: endpoint.path) || FileManager.default.fileExists(atPath: parent) else {
                 return .failure(.destinationMissing(endpoint.displayName))
             }
-            if let uuid = endpoint.volumeUUID, let volume = Disks.describe(parent), volume.uuid != uuid {
+            if let uuid = endpoint.volumeUUID, Disks.describe(parent)?.uuid != uuid {
                 return .failure(.destinationMissing(endpoint.displayName))
             }
             if attach, !FileManager.default.fileExists(atPath: endpoint.path) {
@@ -119,9 +130,20 @@ enum EndpointResolver {
         var resolved = ResolvedEndpoints(sourceRoot: source.root, sourceIsVolume: source.isVolume, sourceVolume: source.volume,
                                          destinationRoot: destination.root, destinationVolume: destination.volume,
                                          attachedImage: destination.attached)
+        if task.destination.kind == .diskImage, let image = VolumeFacts.realPath(task.destination.path),
+           let root = VolumeFacts.realPath(source.root), let inside = VolumeFacts.relative(image, to: root), !inside.isEmpty {
+            resolved.selfExclusions = [inside]
+        }
         if freeze, task.options.useSnapshot, let volumeMount = source.volume?.mountPoint {
             switch SnapshotProvider.freeze(volumeMountPoint: volumeMount, runID: runID) {
-            case .success(let frozen): resolved.frozen = frozen
+            case .success(let frozen):
+                if let root = frozen.map(source.root), DirectoryReader.entry(atPath: root)?.type == .directory {
+                    resolved.frozen = frozen
+                    resolved.frozenRoot = root
+                } else {
+                    SnapshotProvider.release(frozen)
+                    resolved.frozenNote = SnapshotProvider.SnapshotFailure.sourceNotInSnapshot.plainReason
+                }
             case .failure(let failure): resolved.frozenNote = failure.plainReason
             }
         } else if !task.options.useSnapshot {

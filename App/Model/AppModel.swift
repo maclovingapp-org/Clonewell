@@ -243,11 +243,12 @@ final class AppModel {
         let helper = HelperHost()
         guard case .environment(let info) = await helper.send(.environment) else { return }
         let local = tasks
+        // Without an administrator the helper won't take tasks. They keep running in the app.
+        if !local.isEmpty, await helper.send(.importTasks(local)).failureMessage != nil { return }
         (host as? InProcessHost)?.stop()
         host = helper
         attach()
         environment = info
-        if !local.isEmpty { _ = await helper.send(.importTasks(local)) }
         await refresh()
     }
 

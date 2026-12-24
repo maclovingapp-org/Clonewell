@@ -4,19 +4,41 @@ import Foundation
 /// What a copy leaves out. Patterns are relative to the source root; `*` matches within one
 /// path component. A pattern with no "/" matches that name at any depth.
 public struct ExclusionRules: Sendable {
-    /// Matched against the full relative path, component by component.
-    private var anchored: [[String]] = []
+    /// Matched against the full relative path, component by component. Grouped by depth, because this is asked
+    /// about every item in both trees and most patterns can't match at an item's depth.
+    private var anchored: [Int: [[Part]]] = [:]
     /// Matched against any item's name.
-    private var anywhere: [String] = []
+    private var anywhere: [Part] = []
+
+    private enum Part: Sendable {
+        case literal([UInt8])
+        case glob(String)
+
+        init(_ pattern: String) {
+            self = pattern.utf8.contains { "*?[".utf8.contains($0) } ? .glob(pattern) : .literal(Array(pattern.utf8))
+        }
+
+        func matches(_ name: UnsafeBufferPointer<UInt8>.SubSequence) -> Bool {
+            switch self {
+            case .literal(let bytes): bytes.count == name.count && bytes.elementsEqual(name)
+            case .glob(let pattern): fnmatch(pattern, String(decoding: name, as: UTF8.self), 0) == 0
+            }
+        }
+    }
+
+    private mutating func addAnchored(_ components: [String]) {
+        guard !components.isEmpty else { return }
+        anchored[components.count, default: []].append(components.map(Part.init))
+    }
 
     public init(patterns: [String]) {
         for raw in patterns {
             let pattern = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/ ").union(.whitespaces))
             guard !pattern.isEmpty else { continue }
             if pattern.contains("/") {
-                anchored.append(pattern.split(separator: "/", omittingEmptySubsequences: true).map(String.init))
+                addAnchored(pattern.split(separator: "/", omittingEmptySubsequences: true).map(String.init))
             } else {
-                anywhere.append(pattern)
+                anywhere.append(Part(pattern))
             }
         }
     }
@@ -46,41 +68,45 @@ public struct ExclusionRules: Sendable {
     ]
 
     /// The rules for a task. `sourceIsVolume` adds Apple's volume-level exclusions.
-    public static func forTask(sourceIsVolume: Bool, extra: [String]) -> ExclusionRules {
-        var patterns = extra
+    /// `exact` paths are left out literally, whatever characters they hold.
+    public static func forTask(sourceIsVolume: Bool, extra: [String], exact: [String] = []) -> ExclusionRules {
+        var rules = ExclusionRules(patterns: extra)
+        // Anchored one by one: as ordinary patterns, "dev" or "Network" would leave out every folder of that name,
+        // such as the "dev" folder many people keep in their home folder.
         if sourceIsVolume {
-            patterns += volumeRootPatterns
+            for pattern in volumeRootPatterns { rules.addAnchored(pattern.split(separator: "/").map(String.init)) }
         }
-        var rules = ExclusionRules(patterns: patterns)
         // Volume bookkeeping folders count only at the root of a folder source.
         if !sourceIsVolume {
-            rules.anchored += anywherePatterns.map { [$0] }
+            for name in anywherePatterns { rules.addAnchored([name]) }
         }
-        rules.anchored.append([ClonewellIdentity.destinationFolderName])
+        rules.addAnchored([ClonewellIdentity.destinationFolderName])
+        for path in exact { rules.addAnchored(path.split(separator: "/").map { literal(String($0)) }) }
         return rules
     }
 
     /// True when the item at `relativePath` (components joined by "/") is excluded.
     public func excludes(_ relativePath: String) -> Bool {
-        let components = relativePath.split(separator: "/", omittingEmptySubsequences: true)
-        guard let name = components.last else { return false }
-        for pattern in anywhere where Self.match(pattern, Substring(name)) { return true }
-        for pattern in anchored where pattern.count == components.count {
-            var matched = true
-            for (p, c) in zip(pattern, components) where !Self.match(p, c) {
-                matched = false
-                break
+        var path = relativePath
+        return path.withUTF8 { bytes in
+            let slash = UInt8(ascii: "/")
+            var depth = 0
+            var previous = slash
+            for byte in bytes {
+                if byte != slash && previous == slash { depth += 1 }
+                previous = byte
             }
-            if matched { return true }
+            let candidates = anchored[depth] ?? []
+            if depth == 0 || (candidates.isEmpty && anywhere.isEmpty) { return false }
+            let components = bytes.split(separator: slash, omittingEmptySubsequences: true)
+            if anywhere.contains(where: { $0.matches(components[depth - 1]) }) { return true }
+            return candidates.contains { pattern in zip(pattern, components).allSatisfy { $0.matches($1) } }
         }
-        return false
     }
 
-    private static func match(_ pattern: String, _ name: Substring) -> Bool {
-        if !pattern.contains("*") && !pattern.contains("?") && !pattern.contains("[") {
-            return pattern.utf8.elementsEqual(name.utf8)
-        }
-        return fnmatch(pattern, String(name), 0) == 0
+    private static func literal(_ name: String) -> String {
+        guard name.contains(where: { "*?[".contains($0) }) else { return name }
+        return name.reduce(into: "") { $0 += "\\*?[".contains($1) ? "\\\($1)" : String($1) }
     }
 
     /// Items marked "exclude from backups" (`CSBackupSetItemExcluded`, `tmutil addexclusion`) carry

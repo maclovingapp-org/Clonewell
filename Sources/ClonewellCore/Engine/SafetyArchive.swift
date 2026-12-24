@@ -13,6 +13,12 @@ public struct SafetyArchive: Sendable {
     public var clonewellFolder: String { (destinationRoot as NSString).appendingPathComponent(ClonewellIdentity.destinationFolderName) }
     public var archiveFolder: String { (clonewellFolder as NSString).appendingPathComponent("Archive") }
 
+    /// True while the `.Clonewell` folder is on the device it was on when the run started.
+    func isOnDevice(_ device: Int32) -> Bool {
+        var st = stat()
+        return lstat(clonewellFolder, &st) == 0 && st.st_dev == device
+    }
+
     public static func folderName(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -119,9 +125,11 @@ final class ArchiveSession: @unchecked Sendable {
     let name: String
     private(set) var used = false
     private var createdDirectories: Set<String> = []
+    private let device: Int32?
 
-    init(archive: SafetyArchive, startedAt: Date) {
+    init(archive: SafetyArchive, startedAt: Date, device: Int32? = nil) {
         self.archive = archive
+        self.device = device
         var name = SafetyArchive.folderName(for: startedAt)
         let existing = Set(archive.list().map(\.name))
         var suffix = 2
@@ -180,6 +188,8 @@ final class ArchiveSession: @unchecked Sendable {
 
     private func ensureDirectory(_ path: String) throws {
         if createdDirectories.contains(path) { return }
+        // Never recreate the archive's path where the destination used to be mounted.
+        if let device, !archive.isOnDevice(device) { throw PosixError("mkdir", ENXIO) }
         do {
             try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true,
                                                     attributes: [.posixPermissions: 0o700])

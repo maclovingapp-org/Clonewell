@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Disk image destinations (and the test fixtures): created, attached and detached with `hdiutil`.
 public enum DiskImage {
@@ -8,6 +9,10 @@ public enum DiskImage {
             switch self { case .hdiutil(let message): message }
         }
     }
+
+    /// Where images without a mount point of their own appear; nil is macOS's /Volumes. The tests set it, so
+    /// they never mount anything outside their temporary folder.
+    static let mountFolder = Mutex<String?>(nil)
 
     /// Creates an APFS sparse bundle (grows as it fills, up to `size` bytes).
     public static func create(at path: String, size: Int64, volumeName: String, fileSystem: String = "APFS",
@@ -25,6 +30,7 @@ public enum DiskImage {
     public static func attach(_ path: String, mountPoint: String? = nil, readOnly: Bool = false) throws -> String {
         var args = ["attach", "-nobrowse", "-owners", "on", "-noautoopen", "-plist"]
         if readOnly { args.append("-readonly") }
+        if mountPoint == nil, let folder = mountFolder.withLock({ $0 }) { args += ["-mountroot", folder] }
         if let mountPoint {
             try FileManager.default.createDirectory(atPath: mountPoint, withIntermediateDirectories: true)
             args += ["-mountpoint", mountPoint]

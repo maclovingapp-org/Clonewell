@@ -38,6 +38,12 @@ public enum Restorer {
             if cancel.isCancelled { break }
             let name = (item as NSString).lastPathComponent
             var target = (request.to as NSString).appendingPathComponent(name)
+            var movedAside: String?
+            // Check before touching what is there now.
+            guard DirectoryReader.entry(atPath: item) != nil else {
+                result.problems.append(RunProblem(path: name, message: "This item is no longer in the copy."))
+                continue
+            }
             if fm.fileExists(atPath: target) || DirectoryReader.entry(atPath: target) != nil {
                 if request.replaceExisting {
                     let stamp = SafetyArchive.folderName(for: Date())
@@ -46,6 +52,7 @@ public enum Restorer {
                         result.problems.append(RunProblem(path: name, message: PosixError("rename").plainMessage))
                         continue
                     }
+                    movedAside = aside
                 } else {
                     target = uniquePath((request.to as NSString).appendingPathComponent(restoredName(name)))
                 }
@@ -53,6 +60,9 @@ public enum Restorer {
             let flags = copyfile_flags_t(COPYFILE_ALL | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW_SRC | COPYFILE_DATA_SPARSE)
             if copyfile(item, target, nil, flags) != 0 {
                 result.problems.append(RunProblem(path: name, message: PosixError("copyfile").plainMessage))
+                // Clear the half-restored item and give the original its name back.
+                if DirectoryReader.entry(atPath: target) != nil { try? SafetyArchive.removeTree(target) }
+                if let movedAside { _ = renamex_np(movedAside, target, UInt32(RENAME_EXCL)) }
                 continue
             }
             result.restored.append(target)

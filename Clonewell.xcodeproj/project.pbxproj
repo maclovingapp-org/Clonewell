@@ -15,6 +15,7 @@
 		29AD755A5B28FE3DF9BFB2C7 /* MaclovingKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1D04F44F3C7BF65FDEB2A29A /* MaclovingKit */; };
 		3F3C00DEA84C3443ECD7321B /* TaskPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF8A993D3FD028A7250B144 /* TaskPage.swift */; };
 		400FF468C90CFE13696A50F2 /* ClonewellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2206EC17D6CDCE4515649A06 /* ClonewellApp.swift */; };
+		44B53F64B59CB9A9E7B082EE /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 2CDF225EDAE3836DA92BF941 /* Sparkle */; };
 		45802700BC371375026CB8F1 /* RestoreSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9216EB53D2EC8F137E85A1E /* RestoreSheet.swift */; };
 		4EE67542BFE987E328EAD74A /* GuidePages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4518A2E1E38AEAFD0B509C /* GuidePages.swift */; };
 		4FB25974202CF23FF7EAACFE /* ClonewellHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = D471B00C0F568AB70F931577 /* ClonewellHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -107,6 +108,7 @@
 				24D7F295FAD6B7585446B36D /* ClonewellCore in Frameworks */,
 				29AD755A5B28FE3DF9BFB2C7 /* MaclovingKit in Frameworks */,
 				7D20ED8B9FA604CA52B71046 /* MaclovingOnboarding in Frameworks */,
+				44B53F64B59CB9A9E7B082EE /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -284,6 +286,7 @@
 				B3AA5A9EEB7BC1959B8D889B /* ClonewellCore */,
 				1D04F44F3C7BF65FDEB2A29A /* MaclovingKit */,
 				8865DFD1FFE4D60038D6BF77 /* MaclovingOnboarding */,
+				2CDF225EDAE3836DA92BF941 /* Sparkle */,
 			);
 			productName = Clonewell;
 			productReference = 23AB4418F2C4351414A527E3 /* Clonewell.app */;
@@ -299,11 +302,9 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					34456297426D7203EB16C754 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					4A7A6BABCC34837FF949EC4A = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -318,7 +319,8 @@
 			mainGroup = AB553E54061251E461354C5C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				5894254BD56E47851A6A4459 /* XCRemoteSwiftPackageReference "macloving-kit" */,
+				40D31916763605A13E7917D7 /* XCRemoteSwiftPackageReference "MaclovingKit" */,
+				0A8AF30632C51FC5C5D24F33 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				7552866356D4485FDF601E18 /* XCLocalSwiftPackageReference "." */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -662,7 +664,15 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		5894254BD56E47851A6A4459 /* XCRemoteSwiftPackageReference "macloving-kit" */ = {
+		0A8AF30632C51FC5C5D24F33 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.11.1;
+			};
+		};
+		40D31916763605A13E7917D7 /* XCRemoteSwiftPackageReference "MaclovingKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
 			requirement = {
@@ -679,12 +689,17 @@
 		};
 		1D04F44F3C7BF65FDEB2A29A /* MaclovingKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 5894254BD56E47851A6A4459 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			package = 40D31916763605A13E7917D7 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
 			productName = MaclovingKit;
+		};
+		2CDF225EDAE3836DA92BF941 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A8AF30632C51FC5C5D24F33 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 		8865DFD1FFE4D60038D6BF77 /* MaclovingOnboarding */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 5894254BD56E47851A6A4459 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			package = 40D31916763605A13E7917D7 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
 			productName = MaclovingOnboarding;
 		};
 		B3AA5A9EEB7BC1959B8D889B /* ClonewellCore */ = {

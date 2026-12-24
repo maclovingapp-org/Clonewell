@@ -282,6 +282,9 @@ public actor BackupService {
                                   sourceName: task.source.displayName, options: task.options,
                                   frozenSource: resolved.frozen != nil, frozenSourceNote: resolved.frozenNote,
                                   startedAt: startedAt)
+        request.exactExclusions = resolved.selfExclusions
+        request.destinationVolumeUUID = resolved.destinationVolume?.uuid
+        if resolved.frozen == nil { request.sourceVolumeUUID = resolved.sourceVolume?.uuid }
         phase.phase = .comparing
         progress(phase)
         do {
@@ -307,11 +310,11 @@ public actor BackupService {
             if !(only?.isEmpty ?? false) {
                 let total = task.options.verifyAfterCopy == .everything ? nil : Int64(result.record.counts.bytesCopied)
                 let verifyPhase = phase
-                let verification = Verifier.verify(
-                    Verifier.Request(sourceRoot: resolved.readRoot, destinationRoot: resolved.destinationRoot,
-                                     sourceIsVolume: resolved.sourceIsVolume, extraExclusions: task.options.extraExclusions,
-                                     only: only, skipChangedSinceCopy: resolved.frozen == nil),
-                    cancel: cancel
+                var check = Verifier.Request(sourceRoot: resolved.readRoot, destinationRoot: resolved.destinationRoot,
+                                             sourceIsVolume: resolved.sourceIsVolume, extraExclusions: task.options.extraExclusions,
+                                             only: only, skipChangedSinceCopy: resolved.frozen == nil)
+                check.exactExclusions = resolved.selfExclusions
+                let verification = Verifier.verify(check, cancel: cancel
                 ) { files, bytes in
                     var p = verifyPhase
                     p.itemsExamined = files
@@ -367,11 +370,11 @@ public actor BackupService {
             record.outcome = .failed(reason: failure.plainReason)
         case .success(let resolved):
             defer { resolved.cleanUp() }
-            let summary = Verifier.verify(
-                Verifier.Request(sourceRoot: resolved.sourceRoot, destinationRoot: resolved.destinationRoot,
-                                 sourceIsVolume: resolved.sourceIsVolume, extraExclusions: task.options.extraExclusions,
-                                 skipChangedSinceCopy: true),
-                cancel: cancel
+            var check = Verifier.Request(sourceRoot: resolved.sourceRoot, destinationRoot: resolved.destinationRoot,
+                                         sourceIsVolume: resolved.sourceIsVolume, extraExclusions: task.options.extraExclusions,
+                                         skipChangedSinceCopy: true)
+            check.exactExclusions = resolved.selfExclusions
+            let summary = Verifier.verify(check, cancel: cancel
             ) { files, bytes in
                 var p = progress
                 p.itemsExamined = files
@@ -435,9 +438,10 @@ public actor BackupService {
             preflight.destination = resolved.destinationVolume
             var plan: CopyPlan?
             if checks(task, resolved: resolved, plan: nil).allSatisfy({ $0.level != .blocking }) {
-                let request = CopyRequest(taskID: task.id, trigger: .manual, sourceRoot: resolved.sourceRoot,
+                var request = CopyRequest(taskID: task.id, trigger: .manual, sourceRoot: resolved.sourceRoot,
                                           destinationRoot: resolved.destinationRoot, sourceIsVolume: resolved.sourceIsVolume,
                                           sourceName: task.source.displayName, options: task.options)
+                request.exactExclusions = resolved.selfExclusions
                 plan = try? CopyRunner.plan(request)
             }
             preflight.plan = plan
@@ -460,8 +464,8 @@ public actor BackupService {
         if let volume = resolved.destinationVolume {
             checks.append(PreflightCheck("destination", "Destination", volume.plainDescription, .good))
         }
-        let srcReal = (src as NSString).resolvingSymlinksInPath + "/"
-        let dstReal = (dst as NSString).resolvingSymlinksInPath + "/"
+        let srcReal = (VolumeFacts.realPath(src) ?? (src as NSString).resolvingSymlinksInPath) + "/"
+        let dstReal = (VolumeFacts.realPath(dst) ?? (dst as NSString).resolvingSymlinksInPath) + "/"
         if srcReal == dstReal || dstReal.hasPrefix(srcReal) || srcReal.hasPrefix(dstReal) {
             checks.append(PreflightCheck("overlap", "Same place",
                                          "The destination can't be inside the source, or the source inside the destination.", .blocking))
@@ -634,7 +638,8 @@ public actor BackupService {
 
     private func scheduleNextWake() {
         guard events != nil else { return }
-        let lastRuns = Dictionary(uniqueKeysWithValues: tasks.compactMap { task in lastCopy(task.id).map { (task.id, $0.startedAt) } })
+        let lastRuns = Dictionary(tasks.compactMap { task in lastCopy(task.id).map { (task.id, $0.startedAt) } },
+                                  uniquingKeysWith: { first, _ in first })
         guard let next = ScheduleCalculator.nextWake(tasks: tasks, lastRuns: lastRuns) else {
             timer?.cancel()
             timer = nil

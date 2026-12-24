@@ -14,10 +14,12 @@ packages:
     path: .
     group: Packages
   MaclovingKit:
-    # Local checkout of MaclovingKit (public package: https://github.com/maclovingapp-org/macloving-kit).
     url: https://github.com/maclovingapp-org/macloving-kit
     from: 1.0.0
-    group: Packages
+  # Only a minimum for MaclovingKit's own dependency: older versions have published security advisories.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.11.1
 settings:
   base:
     DEVELOPMENT_TEAM: ""
@@ -58,6 +60,7 @@ targets:
         product: MaclovingKit
       - package: MaclovingKit
         product: MaclovingOnboarding
+      - package: Sparkle
       - target: ClonewellHelper
         embed: true
         codeSign: true

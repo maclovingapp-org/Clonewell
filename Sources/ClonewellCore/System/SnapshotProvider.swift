@@ -9,10 +9,11 @@ public struct FrozenSource: Sendable {
     public var snapshotDate: String
     public var volumeMountPoint: String
 
-    /// Maps a path on the live volume to the same path in the snapshot.
-    public func map(_ livePath: String) -> String {
-        guard livePath.hasPrefix(volumeMountPoint) else { return mountPoint }
-        let relative = String(livePath.dropFirst(volumeMountPoint.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+    /// Maps a path on the live volume to the same path in the snapshot, or nil when it isn't on that volume.
+    /// The path is resolved first: "/Users/me" doesn't look like it is on "/System/Volumes/Data", but is.
+    public func map(_ livePath: String) -> String? {
+        guard let relative = VolumeFacts.relative(livePath, to: volumeMountPoint)
+            ?? VolumeFacts.realPath(livePath).flatMap({ VolumeFacts.relative($0, to: volumeMountPoint) }) else { return nil }
         return relative.isEmpty ? mountPoint : (mountPoint as NSString).appendingPathComponent(relative)
     }
 }
@@ -71,7 +72,7 @@ public enum SnapshotProvider {
     }
 
     public enum SnapshotFailure: Error, Sendable {
-        case needsHelper, notAPFS, couldNotCreate, volumeNotCovered, couldNotMount
+        case needsHelper, notAPFS, couldNotCreate, volumeNotCovered, couldNotMount, sourceNotInSnapshot
 
         public var plainReason: String {
             switch self {
@@ -80,6 +81,7 @@ public enum SnapshotProvider {
             case .couldNotCreate: "Copied from the live disk: macOS didn't make a snapshot."
             case .volumeNotCovered: "Copied from the live disk: macOS snapshots only the volumes Time Machine includes."
             case .couldNotMount: "Copied from the live disk: the snapshot couldn't be opened."
+            case .sourceNotInSnapshot: "Copied from the live disk: the snapshot doesn't hold this folder."
             }
         }
     }

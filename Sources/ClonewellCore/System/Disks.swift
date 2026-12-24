@@ -122,6 +122,19 @@ public enum Disks {
         volumes().first { $0.uuid == uuid }
     }
 
+    /// Every connected, writable volume with this UUID. A block-level clone of a disk has the same one, and
+    /// then nothing here can tell which of the two was meant. Mounted snapshots are read-only and don't count.
+    static func volumes(uuid: String) -> [VolumeDescription] {
+        let matches = volumes().filter { $0.uuid == uuid }
+        let writable = matches.filter { !$0.isReadOnly }
+        return writable.isEmpty ? Array(matches.prefix(1)) : writable
+    }
+
+    /// "disk5" for "disk5s1s1".
+    static func wholeDisk(_ device: String) -> String? {
+        device.range(of: #"^disk[0-9]+"#, options: .regularExpression).map { String(device[$0]) }
+    }
+
     /// Signs that a destination already holds another backup.
     public enum ForeignBackup: String, Codable, Sendable {
         case timeMachine

@@ -19,6 +19,12 @@ public struct CopyRequest: Sendable {
     /// Bytes the plan expects to move into the archive (which can be given up if space runs out).
     public var expectedArchivedBytes: Int64 = 0
     public var startedAt: Date
+    /// Paths left out literally, relative to the source.
+    public var exactExclusions: [String] = []
+    /// The volumes this run was checked against. Planning can take a long time; if another disk has been
+    /// mounted at the same place since, the run must not start.
+    public var sourceVolumeUUID: String?
+    public var destinationVolumeUUID: String?
     /// Seconds between progress reports.
     public var progressInterval: Double = 0.2
 
@@ -103,6 +109,12 @@ public enum CopyRunner {
             return finish(.failed(reason: "The destination isn't connected."))
         }
         if facts.isReadOnly { return finish(.failed(reason: "The destination is read-only.")) }
+        if let uuid = request.destinationVolumeUUID, VolumeFacts.uuid(of: request.destinationRoot) != uuid {
+            return finish(.failed(reason: "A different disk is mounted at the destination now. Nothing was changed."))
+        }
+        if let uuid = request.sourceVolumeUUID, VolumeFacts.uuid(of: request.sourceRoot) != uuid {
+            return finish(.failed(reason: "A different disk is mounted at the source now. Nothing was changed."))
+        }
 
         let archive = SafetyArchive(destinationRoot: request.destinationRoot)
         do {
@@ -120,6 +132,11 @@ public enum CopyRunner {
         guard flock(lockFD, LOCK_EX | LOCK_NB) == 0 else {
             return finish(.failed(reason: "Another copy to this destination is already running."))
         }
+        // When a disk is pulled out, its mount folder can remain as an ordinary folder on this Mac.
+        // Everything written by path checks that it is still on the destination.
+        var lockFacts = stat()
+        fstat(lockFD, &lockFacts)
+        let device = lockFacts.st_dev
 
         var state: DestinationState
         do {
@@ -139,7 +156,7 @@ public enum CopyRunner {
         }
         if resumed { record.note = "The previous run stopped part way. This run finished it." }
 
-        let session = ArchiveSession(archive: archive, startedAt: request.startedAt)
+        let session = ArchiveSession(archive: archive, startedAt: request.startedAt, device: device)
         var pruned: [String] = []
         let root = request.destinationRoot
 
@@ -167,6 +184,7 @@ public enum CopyRunner {
             archive: session,
             cancel: cancel,
             makeRoom: { needed in
+                guard archive.isOnDevice(device) else { return false }
                 // Oldest archives go first.
                 let removed = archive.prune(until: VolumeFacts.freeBytes(root) + needed, keeping: [session.name]) {
                     VolumeFacts.freeBytes(root)
@@ -203,9 +221,10 @@ public enum CopyRunner {
         }
         state.runInProgress = nil
         state.runInProgressStart = nil
-        try? state.save(destinationRoot: root)
+        let isConnected = archive.isOnDevice(device)
+        if isConnected { try? state.save(destinationRoot: root) }
 
-        if let days = request.options.archive.maximumAgeDays, request.options.archive.keepArchives {
+        if isConnected, let days = request.options.archive.maximumAgeDays, request.options.archive.keepArchives {
             pruned += archive.prune(olderThanDays: days, keeping: [session.name])
         }
         record.counts = sync.counts
@@ -226,7 +245,8 @@ public enum CopyRunner {
         var config = SyncConfiguration(
             sourceRoot: request.sourceRoot,
             destinationRoot: request.destinationRoot,
-            rules: ExclusionRules.forTask(sourceIsVolume: request.sourceIsVolume, extra: request.options.extraExclusions),
+            rules: ExclusionRules.forTask(sourceIsVolume: request.sourceIsVolume, extra: request.options.extraExclusions,
+                                          exact: request.exactExclusions),
             dryRun: dryRun,
             isRoot: isRoot,
             preserveOwnership: isRoot && honoursOwnership,
@@ -236,6 +256,8 @@ public enum CopyRunner {
             preserveClones: facts?.isAPFS ?? false
         )
         config.destinationHonoursOwnership = honoursOwnership
+        config.destinationIgnoresCase = VolumeFacts.ignoresCase(request.destinationRoot)
+        config.sourceIgnoresCase = VolumeFacts.ignoresCase(request.sourceRoot)
         config.progressInterval = request.progressInterval
         return config
     }

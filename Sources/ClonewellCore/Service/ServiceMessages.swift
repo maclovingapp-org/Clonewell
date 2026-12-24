@@ -138,6 +138,18 @@ public enum ServiceRequest: Codable, Sendable {
     case cancelStartableCopy
 }
 
+public extension ServiceRequest {
+    /// Requests that choose what is read, written, erased or removed. The helper does these as root, so it
+    /// takes them only from an administrator of the Mac; anyone may run and follow the tasks already set up.
+    var needsAdministrator: Bool {
+        switch self {
+        case .saveTask, .deleteTask, .importTasks, .prune, .browse, .restore, .startableCopy: true
+        case .environment, .tasks, .statuses, .history, .changes, .preflight, .startCopy, .startVerify, .cancel, .archives,
+             .endBrowse, .health, .cancelStartableCopy: false
+        }
+    }
+}
+
 public enum ServiceResponse: Codable, Sendable {
     case ok
     case environment(EnvironmentInfo)

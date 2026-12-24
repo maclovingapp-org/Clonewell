@@ -42,6 +42,8 @@ struct ServiceTests {
         try FileManager.default.createDirectory(atPath: work, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(atPath: work) }
         let image = work + "/Backup.sparsebundle"
+        try mountImages(in: work + "/mounts")
+        defer { DiskImage.mountFolder.withLock { $0 = nil } }
         try DiskImage.create(at: image, size: 600 << 20, volumeName: "CW-SvcImage")
 
         let log = EventLog()
@@ -147,7 +149,20 @@ struct ServiceTests {
         external.isInternal = false
         external.isStartupData = false
         external.connection = "USB"
+        external.device = "disk990s2"
         let good = StartableCopyRequest(targetMountPoint: "/Volumes/Spare", targetUUID: "B", typedName: "Spare")
+        #expect(StartableCopy.refusal(for: good, target: external, startupDevices: ["disk3s1s1", "disk3s5"]) == nil)
+        // The same disk as the running system, a disk without an identity, one macOS can't describe, and another source.
+        #expect(StartableCopy.refusal(for: good, target: external, startupDevices: ["disk990s1"]) != nil)
+        #expect(StartableCopy.refusal(for: good, target: external, startupDevices: ["disk99s1"]) == nil)
+        #expect(StartableCopy.refusal(for: StartableCopyRequest(targetMountPoint: "/Volumes/Spare", targetUUID: nil, typedName: "Spare"),
+                                      target: external, startupDevices: []) != nil)
+        var unknown = external
+        unknown.connection = "Internal"
+        #expect(StartableCopy.refusal(for: good, target: unknown, startupDevices: []) != nil)
+        #expect(StartableCopy.refusal(for: StartableCopyRequest(targetMountPoint: "/Volumes/Spare", targetUUID: "B", typedName: "Spare",
+                                                                sourceMountPoint: "/Volumes/Other"),
+                                      target: external, startupDevices: []) != nil)
         #expect(StartableCopy.refusal(for: good, target: builtIn) != nil)
         #expect(StartableCopy.refusal(for: StartableCopyRequest(targetMountPoint: "/Volumes/Spare", targetUUID: "B", typedName: "spare"),
                                       target: external) != nil)

@@ -33,6 +33,33 @@ public struct VolumeFacts: Sendable, Hashable, Codable {
         )
     }
 
+    /// The UUID of the volume holding `path`, read afresh.
+    public static func uuid(of path: String) -> String? {
+        guard let mountPoint = of(path)?.mountPoint else { return nil }
+        return try? URL(fileURLWithPath: mountPoint).resourceValues(forKeys: [.volumeUUIDStringKey]).volumeUUIDString
+    }
+
+    /// The one true path of an existing item: links followed, capitals as stored, and firmlinks spelled out
+    /// ("/Users/me" is really "/System/Volumes/Data/Users/me").
+    public static func realPath(_ path: String) -> String? {
+        let fd = open(path, O_EVTONLY | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
+        guard fcntl(fd, F_GETPATH_NOFIRMLINK, &buffer) == 0 else { return nil }
+        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+    }
+
+    /// `path` relative to `root`: "" for the root itself, nil when it is somewhere else.
+    public static func relative(_ path: String, to root: String) -> String? {
+        if path == root { return "" }
+        let prefix = root.hasSuffix("/") ? root : root + "/"
+        return path.hasPrefix(prefix) ? String(path.dropFirst(prefix.count)) : nil
+    }
+
+    /// True when names that differ only by case are the same name on the volume holding `path`.
+    static func ignoresCase(_ path: String) -> Bool { pathconf(path, _PC_CASE_SENSITIVE) == 0 }
+
     public var isAPFS: Bool { fileSystem == "apfs" }
     public var isHFS: Bool { fileSystem == "hfs" }
     /// Formats that cannot hold a Mac's permissions, owners, links and extended attributes.

@@ -28,6 +28,12 @@ final class TestVolume {
     }
 }
 
+/// Makes the engine mount images it attaches itself inside a temporary folder rather than in /Volumes.
+func mountImages(in folder: String) throws {
+    try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+    DiskImage.mountFolder.withLock { $0 = folder }
+}
+
 /// Everything Clonewell promises to keep for one item.
 struct ItemFacts: Equatable, CustomStringConvertible {
     var type: EntryType

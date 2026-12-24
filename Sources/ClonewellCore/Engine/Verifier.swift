@@ -16,6 +16,8 @@ public enum Verifier {
         /// modification time (to the nanosecond on APFS), so a source file that no longer matches its
         /// copy's has changed since; set this when the source is live rather than frozen.
         public var skipChangedSinceCopy: Bool
+        /// Paths left out literally (`CopyRequest.exactExclusions`).
+        public var exactExclusions: [String] = []
 
         public init(sourceRoot: String, destinationRoot: String, sourceIsVolume: Bool, extraExclusions: [String] = [],
                     only: [String]? = nil, skipChangedSinceCopy: Bool = false) {
@@ -77,7 +79,8 @@ public enum Verifier {
                 if batch.count >= 64 { flush() }
             }
         } else {
-            let rules = ExclusionRules.forTask(sourceIsVolume: request.sourceIsVolume, extra: request.extraExclusions)
+            let rules = ExclusionRules.forTask(sourceIsVolume: request.sourceIsVolume, extra: request.extraExclusions,
+                                               exact: request.exactExclusions)
             walk(request.sourceRoot, relative: "", rules: rules, cancel: cancel) { path in
                 batch.append(path)
                 if batch.count >= 64 { flush() }

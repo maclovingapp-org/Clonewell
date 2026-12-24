@@ -21,11 +21,21 @@ public struct StartableCopyRequest: Codable, Sendable, Hashable {
 
 public enum StartableCopy {
     /// Why a target must not be erased, or nil when it may be.
-    public static func refusal(for request: StartableCopyRequest, target: VolumeDescription?) -> String? {
+    /// `startupDevices` are the devices holding the running system.
+    public static func refusal(for request: StartableCopyRequest, target: VolumeDescription?,
+                               startupDevices: [String] = StartableCopy.startupDevices()) -> String? {
+        guard request.sourceMountPoint == "/" else { return "A startable copy is always made from this Mac's startup disk." }
         guard let target else { return "The target disk isn't connected." }
-        if let uuid = request.targetUUID, target.uuid != uuid { return "A different disk is mounted there now." }
-        if target.isInternal || target.isStartupData || target.mountPoint == "/" {
+        guard let uuid = request.targetUUID else {
+            return "Clonewell can't tell this disk apart from another one. Erase it as APFS in Disk Utility, then choose it again."
+        }
+        if target.uuid != uuid { return "A different disk is mounted there now." }
+        // "Internal" is also what an unidentified disk reports.
+        if target.connection == "Internal" || target.isInternal || target.isStartupData || target.mountPoint == "/" {
             return "Clonewell never erases the Mac's internal disk."
+        }
+        if let disk = Disks.wholeDisk(target.device), startupDevices.contains(where: { Disks.wholeDisk($0) == disk }) {
+            return "This Mac is running from that disk."
         }
         if target.connection == "Disk image" { return "A startable copy needs a real external disk, not a disk image." }
         if request.typedName != target.name { return "The name you typed doesn't match the disk's name." }
@@ -33,6 +43,10 @@ public enum StartableCopy {
             return "This disk holds Time Machine backups. Choose a disk used only for the startable copy."
         }
         return nil
+    }
+
+    public static func startupDevices() -> [String] {
+        ["/", Disks.startupDataPath].compactMap { VolumeFacts.of($0).map { ($0.deviceNode as NSString).lastPathComponent } }
     }
 
     /// The `asr` arguments, kept separate so tests can check them without running anything.

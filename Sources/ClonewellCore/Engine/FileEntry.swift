@@ -136,7 +136,14 @@ enum DirectoryReader {
         defer { closedir(dir) }
         rewinddir(dir)
         var entries: [FileEntry] = []
-        while let ent = readdir(dir) {
+        while true {
+            // readdir returns nil at the end and also when the disk fails. Taking a failure for the end would
+            // make the missing items look deleted, and a run would then remove them from the copy.
+            errno = 0
+            guard let ent = readdir(dir) else {
+                if errno != 0 { throw PosixError("readdir") }
+                break
+            }
             let name = withUnsafeBytes(of: ent.pointee.d_name) { raw -> String in
                 let count = Int(ent.pointee.d_namlen)
                 return String(decoding: raw.prefix(count), as: UTF8.self)
